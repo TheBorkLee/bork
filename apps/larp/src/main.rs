@@ -43,9 +43,9 @@ static BUILD_ID: &str = concat!("VODKA-BUILD-ID:", env!("VODKA_BUILD_ID"), ";");
 
 #[derive(Parser)]
 #[command(
-    name = "vodka",
+    name = "bork",
     version,
-    about = "VODKA — Run an Xbox Series title natively on Windows"
+    about = "Bork — Run an Xbox Series title natively on Windows (a fork of VODKA)"
 )]
 struct Cli {
     #[command(subcommand)]
@@ -180,7 +180,7 @@ enum Console {
 fn main() -> Result<()> {
     larp_core::logging::init();
     // Logs the whole marker so link-time optimisation cannot drop its text.
-    tracing::info!(build = std::hint::black_box(BUILD_ID), "vodka build");
+    tracing::info!(build = std::hint::black_box(BUILD_ID), "bork build");
     larp_tracy::thread_name("larp-main");
     larp_tracy::wait_for_profiler();
     let cli = Cli::parse();

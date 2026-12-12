@@ -1,5 +1,11 @@
 # Changelog
 
+## Bork 0.1.0 (based on VODKA 0.5.5)
+
+- Renamed the program to `bork.exe`, a fork of VODKA by skuza.
+- `LARP_RT=software`: software ray tracing for cards below DXR tier 1.1 (GTX 16 series). The title's structure builder runs, the translated shaders keep their software walks, and the hand-written ray-query replacements are skipped. Work in progress: the GPU hangs about 13 s into the world (empty address for the structures, and builder output the CPU copy of title memory doesn't see).
+- Fixed a borrow error that stopped the `diagnostics` build from compiling.
+
 ## 0.5.5 — Warm Pipeline Manifest, Red Smoke Compiler Fix, Ray Reconstruction Moiré Fix, 16:10, Languages & Launcher Polish
 
 > **First launch after upgrading (~5–7 min one-time, >92% cache preserved):** Fixing the `narrow_guarded_selects` shader compiler bug triggers a one-time CPU DXIL re-translation and recompiles only the ~5% of pipelines (`~5,520` of `107,356`) whose DXIL actually changed — **over 92% of your existing D3D12 pipeline blobs remain cached on disk**. Every launch after that uses the new **Warm Pipeline Manifest** (`warm-manifest-v1.bin`) and completes startup in **~10 seconds**.
