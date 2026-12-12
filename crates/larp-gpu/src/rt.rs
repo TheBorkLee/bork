@@ -207,7 +207,8 @@ fn off() -> bool {
                 tracing::info!("host ray tracing: LARP_RT=off, rays trace against an empty TLAS");
                 true
             }
-            "" | "hardware" => false,
+            // `software`: no host structures at all (`larp_shader::software_rt`).
+            "" | "hardware" | "software" => false,
             value => {
                 tracing::warn!(value, "host ray tracing: invalid LARP_RT, using hardware");
                 false

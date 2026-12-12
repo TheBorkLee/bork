@@ -352,6 +352,14 @@ fn read(dir: &Path) -> Result<HashMap<ReplacementKey, File>, String> {
     }
     for path in declarations {
         let name = path.file_name().and_then(|n| n.to_str()).unwrap_or_default();
+        // Under `LARP_RT=software` there are no host structures: a replacement that traces
+        // with ray queries is not used, its program's translation keeps its walks.
+        if larp_shader::software_rt() {
+            if let Some((hash, stage, _)) = key(name, ".views") {
+                files.remove(&(hash, stage));
+            }
+            continue;
+        }
         let declared = key(name, ".views").ok_or_else(|| {
             "not named <16 lower-case hex digits>.<vertex|pixel|compute|mesh>.views".to_owned()
         });

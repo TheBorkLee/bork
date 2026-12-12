@@ -329,6 +329,10 @@ fn bvh_builder(image: &larp_loader::LoadedImage, hash: &str) -> Result<()> {
     ];
     // All four first: one missing, or bound to nothing (the prebuild's is called without host
     // ray tracing), leaves every slot as it was.
+    if larp_shader::software_rt() {
+        tracing::info!("hook: none for the ray-tracing structure builder: LARP_RT=software, it builds as on the console");
+        return Ok(());
+    }
     let bound = |symbol: &str| image.bound_import(DLL, symbol).is_some_and(|(_, at)| at != 0);
     if let Some((missing, _)) = imports.iter().find(|(symbol, _)| !bound(symbol)) {
         tracing::warn!("hook: none for the ray-tracing structure builder: no bound import {missing}");

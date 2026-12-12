@@ -3056,6 +3056,9 @@ fn drop_unreachable(blocks: &mut Vec<Block>) {
 /// passes; the outcome is logged by program.
 pub fn substituted(c: &crate::Container, native: &crate::NativeProgram, p: &Program) -> Option<Program> {
     let _zone = larp_tracy::zone!("shader: ray-query sites");
+    if crate::software_rt() {
+        return None;
+    }
     let hash = super::by_hash::hash(c);
     match plan(hash, native, p)? {
         Err(why) => {

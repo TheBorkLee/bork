@@ -104,6 +104,17 @@ pub const SWITCHES: &[&str] = &[
     "LARP_LOOP_REPORT",
     "LARP_MESH_EDGE_FLAGS",
     "LARP_MESH_EXACT",
+    "LARP_RT",
     "LARP_SHADER_LOOP_LIMIT",
     "LARP_SHADER_OPT",
 ];
+
+/// `LARP_RT=software`: ray tracing for hosts below D3D12 ray-tracing tier 1.1 (GTX 16, ...).
+/// The console's structure builder (`XboxBvhBuilder.dll`) runs as on the console, its
+/// programs translated as any other, and the title's programs keep their walks of its
+/// structures (the node test in shader code, `emit::intersect`) in place of host ray
+/// queries; replacements that trace with ray queries are not used.
+pub fn software_rt() -> bool {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ON.get_or_init(|| std::env::var("LARP_RT").is_ok_and(|v| v.trim().eq_ignore_ascii_case("software")))
+}
