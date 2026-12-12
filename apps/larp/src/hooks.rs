@@ -434,7 +434,8 @@ fn patch_backbuffer_budget(sites: &[(usize, u8, u32); 2], base: usize, w: u32, h
             Err(e) => tracing::warn!("hook: back-buffer budget at title+{rva:#x} not patched: {e}"),
         }
     }
-    tracing::info!("hook: back-buffer block of {size:#x} bytes for a {w}x{h} output (the UI plane at 4K), {patched} of 2 budgets patched");
+    let (ui_w, ui_h) = larp_game::settings::ui_plane(w, h);
+    tracing::info!("hook: back-buffer block of {size:#x} bytes for a {w}x{h} output (the UI plane {ui_w}x{ui_h}, off at 4K), {patched} of 2 budgets patched");
 }
 
 /// The title's functions as they were, for the detours below, and where

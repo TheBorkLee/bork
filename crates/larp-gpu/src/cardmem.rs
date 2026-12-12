@@ -282,9 +282,15 @@ fn placement_cap(budget: u64, upscaler: bool) -> u64 {
 }
 
 /// Whether Ray Reconstruction or frame generation is on, so takes card
-/// memory of its own ([`placement_cap`]).
+/// memory of its own ([`placement_cap`]). FSR frame generation alone does
+/// not: its context's memory (76 MB at a 1080p picture, its log line's
+/// `card_memory_mb`) is in the use once it runs, and FidelityFX makes
+/// nothing beside it that the use misses, so the 512 MB held for NGX and
+/// Streamline would only push copies to the PC's memory on a small card.
 fn upscaler_on() -> bool {
-    crate::rr::ready() || crate::dlssfg::generated_each() > 0
+    crate::rr::ready()
+        || (crate::dlssfg::generated_each() > 0
+            && crate::dlssfg::running() != Some(crate::dlssfg::Generator::Fsr))
 }
 
 fn placement_room() -> u64 {

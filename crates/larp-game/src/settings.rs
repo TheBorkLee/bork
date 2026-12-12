@@ -178,7 +178,7 @@ pub fn title_lists(width: u32, height: u32) -> bool {
 /// `ui_layout`.)
 pub fn ui_plane(width: u32, height: u32) -> (u32, u32) {
     if width == 0 || height == 0 || title_lists(width, height) {
-        return (3840, 2160);
+        return ui_resolution(width, height);
     }
     let (w, h) = (f64::from(width), f64::from(height));
     let k = (2160.0 / h)
@@ -189,6 +189,19 @@ pub fn ui_plane(width: u32, height: u32) -> (u32, u32) {
         return (width, height);
     }
     ((w * k).round() as u32, (h * k).round() as u32)
+}
+
+/// The `uiResolution` the layer sets for a `width` x `height` output whose
+/// UI plane is on (`larp_hle` `ui_layout`): 3840x2160, or with
+/// `LARP_UI_PLANE=output` the output's own size where the title lists it,
+/// as a console on a TV of that size has it: the interface drawn at the
+/// pixels shown, not at four times them and scaled down at every present.
+pub fn ui_resolution(width: u32, height: u32) -> (u32, u32) {
+    static AT_OUTPUT: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    let at_output = *AT_OUTPUT.get_or_init(|| {
+        std::env::var("LARP_UI_PLANE").is_ok_and(|v| v.trim().eq_ignore_ascii_case("output"))
+    });
+    if at_output && title_lists(width, height) { (width, height) } else { (3840, 2160) }
 }
 
 /// The size a `LARP_RESOLUTION`-style text names, if it is one of the

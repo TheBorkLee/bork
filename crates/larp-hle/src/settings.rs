@@ -907,7 +907,9 @@ fn listed_within(w: u32, h: u32) -> (u32, u32) {
 /// `uiResolution` +0x63C, +0x640). With it on, the title makes a second set
 /// of back buffers at that size, draws its interface into it and hands both
 /// planes over (`larp_gpu` planes stretches each over the window). With an
-/// output other than 4K it is on at 4K, as the back-buffer budget sized for
+/// output other than 4K it is on at 4K (at the output's own size for one
+/// the title lists with `LARP_UI_PLANE=output`,
+/// `larp_game::settings::ui_resolution`), as the back-buffer budget sized for
 /// that output expects (`apps/larp` hooks' `backbuffer_budget`), also for a
 /// size the title does not list (16:10): `larp-ultrawide` reads this layer's
 /// detour of the settings apply as a fork that forces 3840x2160 here, and
@@ -946,10 +948,13 @@ unsafe fn ui_layout(block: *mut u8, first: bool) {
         match *run {
             (0, _) | (_, 0) => {}
             (3840, 2160) => write(block, 0x638, Kind::Bool, 0.0),
-            _ => {
+            (w, h) => {
+                // 3840x2160, or the output's size (`LARP_UI_PLANE=output`);
+                // the back-buffer budget is sized from the same answer.
+                let (ui_w, ui_h) = larp_game::settings::ui_resolution(w, h);
                 write(block, 0x638, Kind::Bool, 1.0);
-                write(block, 0x63C, Kind::U32, 3840.0);
-                write(block, 0x640, Kind::U32, 2160.0);
+                write(block, 0x63C, Kind::U32, f64::from(ui_w));
+                write(block, 0x640, Kind::U32, f64::from(ui_h));
             }
         }
     }
