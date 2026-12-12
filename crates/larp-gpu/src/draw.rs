@@ -4804,7 +4804,7 @@ impl State {
         }
         // The console's structure builder never runs (`crate::bvh`): reached only with its
         // calls not hooked.
-        if crate::pipeline::is_builder(self.pipeline as This) && larp_shader::software_rt() {
+        if crate::pipeline::is_builder(self.pipeline as This) && larp_shader::builder_runs() {
             once!("ray-tracing structure builder: a stage of the console's runs (LARP_RT=software)");
         } else if crate::pipeline::is_builder(self.pipeline as This) {
             DROPPED.fetch_add(1, Ordering::Relaxed);
@@ -7650,7 +7650,7 @@ impl State {
             crate::pipeline::note_drop(self.pipeline as This);
             return false;
         }
-        if crate::pipeline::is_builder(self.pipeline as This) && !larp_shader::software_rt() {
+        if crate::pipeline::is_builder(self.pipeline as This) && !larp_shader::builder_runs() {
             return false;
         }
         const DRAW: u32 = 0;

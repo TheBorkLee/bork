@@ -2,7 +2,15 @@
 
 Bork is a Windows x64 fork of [VODKA](https://github.com/skuza-oss/vodka) by **skuza**, itself a fork of `larp`, an Xbox Series compatibility layer. It runs the title from a copy you supply.
 
-**What Bork changes:** an opt-in software ray tracing mode (`LARP_RT=software`) for cards without DXR tier 1.1, such as the GTX 16 series. In that mode the title's own acceleration-structure builder runs and the translated shaders keep their software ray walks. **Work in progress: this mode currently hangs the GPU about 13 s into the world.** Leave `LARP_RT` unset to get VODKA's behaviour.
+**What Bork changes:** lighting for cards without DXR tier 1.1, such as the GTX 16 series, where VODKA drops the ray-traced lighting programs and the picture comes out dark. Set `LARP_RT`:
+
+| `LARP_RT` | What it does |
+|---|---|
+| unset | VODKA's behaviour. |
+| `nohit` | The lighting programs run; every ray test answers "nothing hit" without reading memory, and the console's structure builder stays off. Ray-traced shadows and occlusion see no geometry. |
+| `software` | Work in progress: the console's structure builder runs and the rays walk its structures. Currently hangs the GPU about 13 s into the world. |
+
+Each mode has its own shader cache, so the first start after changing it rebuilds pipelines.
 
 **This repository and its release ZIP contain no original game files, game code, game assets, saves, caches, or proprietary SDK binaries.** Supply your own copy of the Xbox Series title. The project is independent of the game's developer and publisher. The layer uses replacement HLSL written by hand or adapted from the layer's own shader translation output. See `shaders/replace/README.md` in the source tree.
 

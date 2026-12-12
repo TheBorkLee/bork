@@ -114,7 +114,25 @@ pub const SWITCHES: &[&str] = &[
 /// programs translated as any other, and the title's programs keep their walks of its
 /// structures (the node test in shader code, `emit::intersect`) in place of host ray
 /// queries; replacements that trace with ray queries are not used.
+///
+/// `LARP_RT=nohit` is the same on the shader side, but every node test answers "nothing hit"
+/// without reading memory, and the builder stays off as on hosts without ray tracing: the
+/// lighting programs run, their rays see no geometry.
 pub fn software_rt() -> bool {
-    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| std::env::var("LARP_RT").is_ok_and(|v| v.trim().eq_ignore_ascii_case("software")))
+    matches!(rt_mode(), "software" | "nohit")
+}
+
+/// `LARP_RT=software`: the console's structure builder runs.
+pub fn builder_runs() -> bool {
+    rt_mode() == "software"
+}
+
+/// `LARP_RT=nohit`: node tests answer "nothing hit" ([`software_rt`]).
+pub fn nohit_rt() -> bool {
+    rt_mode() == "nohit"
+}
+
+fn rt_mode() -> &'static str {
+    static MODE: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+    MODE.get_or_init(|| std::env::var("LARP_RT").map(|v| v.trim().to_ascii_lowercase()).unwrap_or_default())
 }

@@ -4,6 +4,7 @@
 
 - Renamed the program to `bork.exe`, a fork of VODKA by skuza.
 - `LARP_RT=software`: software ray tracing for cards below DXR tier 1.1 (GTX 16 series). The title's structure builder runs, the translated shaders keep their software walks, and the hand-written ray-query replacements are skipped. Work in progress: the GPU hangs about 13 s into the world (empty address for the structures, and builder output the CPU copy of title memory doesn't see).
+- `LARP_RT=nohit`: the lighting programs run with every ray test answering "nothing hit" (no memory read, builder off), for GTX cards that VODKA leaves dark without the crash of `software`.
 - Fixed a borrow error that stopped the `diagnostics` build from compiling.
 
 ## 0.5.5 — Warm Pipeline Manifest, Red Smoke Compiler Fix, Ray Reconstruction Moiré Fix, 16:10, Languages & Launcher Polish

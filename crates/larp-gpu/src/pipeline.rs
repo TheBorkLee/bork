@@ -854,7 +854,7 @@ fn hand_out(
     let builder = of_builder(&shaders);
     // The structure builder's are never made (but under `LARP_RT=software`, where it runs as
     // on the console); every other is queued for the workers now, and listed for the next start.
-    let host = if (builder && !larp_shader::software_rt()) || shaders.is_empty() {
+    let host = if (builder && !larp_shader::builder_runs()) || shaders.is_empty() {
         Arc::new(host)
     } else {
         for s in &shaders {

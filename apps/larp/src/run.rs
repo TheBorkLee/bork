@@ -329,7 +329,7 @@ fn bvh_builder(image: &larp_loader::LoadedImage, hash: &str) -> Result<()> {
     ];
     // All four first: one missing, or bound to nothing (the prebuild's is called without host
     // ray tracing), leaves every slot as it was.
-    if larp_shader::software_rt() {
+    if larp_shader::builder_runs() {
         tracing::info!("hook: none for the ray-tracing structure builder: LARP_RT=software, it builds as on the console");
         return Ok(());
     }
